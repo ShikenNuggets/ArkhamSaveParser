@@ -114,3 +114,15 @@ Verified by matching bytes across many saves (segment 3, after FlagNames):
 Candidate only (not yet named in C#): the 85/21/12/20/56-byte chunks that follow,
 Options-stream Day/Month/Year/LocationID/IvyStage2Reached/CombatDDA, and the
 Shared-stream counters. These need in-game Cheat Engine correlation to be certain.
+
+## Where the save is written in the exe (IDA, unpacked BatmanAC.exe)
+
+Needs the unpacked exe: the Steam wrapped one has an encrypted `.text`. Imagebase 0x400000, 32 bit. Names below are the ones set in the IDB.
+
+* `URSaveGameManager` exec table: `DecompressSavedGame` 0xC182F0, `LoadPDataBuffer` 0xC18290 (calls vtable +336), `SavePDataBuffer` 0xC18230 (calls vtable +332), `JoinSaveBuffers` (+316), `SetIfSaveDataValidForSlot` (+320), `GetActiveStorySlotID` (+324), `SetActiveStorySlotID` (+328). Vtable base 0x14B0AB0.
+* `SavePDataBuffer` = 0xE19910. It builds the file name `%s\EP%d.DAT` from the active story slot, makes the buffer with 0xE17460 and writes it.
+* `0xE17460` sets up a memory archive and calls the real serializer `0xE144B0` (about 7.8 KB, one function). This is the one to read for the field order.
+* `0x401400` is the archive's "serialize N bytes" call. It swaps the bytes one by one when the archive is byte swapping, which is why the saves are big endian.
+* The serializer starts with a version (0x81 for City, the same 0x81 that starts segment 3) and then reads fields in order. A `jl` after a field skips everything newer than the file version, so fields are in file order and each one is guarded by a version check.
+* Active story slot global: byte at 0x16CFBC8.
+* Done: the full field order, types and member names for all three objects are in [ARKHAM_CITY_SAVE_LAYOUT.md](ARKHAM_CITY_SAVE_LAYOUT.md). Serializers: RPersistentOptions 0xE19190 (version 16), RPersistentShared 0xE16340 (version 18), RPersistentData 0xE144B0 (version 129). Confirmed against the live game (slot = first entry of the array at `*(dword_1664900+0x58)+0x2C`): Options is `*(*(slot+0x458)+0x2D0)`, Shared is `*(*(slot+0x484)+0x34C)`, Data is `*(*(slot+0x484)+0x348)`.

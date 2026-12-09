@@ -95,6 +95,29 @@
                 </DataGrid>
             </TabItem>
 
+            <TabItem Header="Challenge maps">
+                <DataGrid x:Name="ChallengeMapGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                          CanUserSortColumns="False" CanUserResizeRows="False" HeadersVisibility="Column" SelectionMode="Single"
+                          SelectionUnit="FullRow" GridLinesVisibility="All" HorizontalGridLinesBrush="{DynamicResource GridLineBrush}" VerticalGridLinesBrush="{DynamicResource GridLineBrush}" LoadingRow="Grid_LoadingRow">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Index" Binding="{Binding Map}" IsReadOnly="True" Width="50" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Id" Binding="{Binding Id}" IsReadOnly="True" Width="45" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Mode" Binding="{Binding Category}" IsReadOnly="True" Width="75" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Title" Binding="{Binding Title}" IsReadOnly="True" Width="*" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="New" Binding="{Binding IsNew}" IsReadOnly="True" Width="50" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" IsReadOnly="True" Width="50" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Char" Binding="{Binding CharacterId}" IsReadOnly="True" Width="50" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Character" Binding="{Binding CharacterName}" IsReadOnly="True" Width="80" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Medals" Binding="{Binding Medals}" IsReadOnly="True" Width="65" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Score" Binding="{Binding Score}" IsReadOnly="True" Width="90" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Rating" Binding="{Binding Rating}" IsReadOnly="True" Width="110" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Custom medals" Binding="{Binding CustomMedals}" IsReadOnly="True" Width="105" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Custom score" Binding="{Binding CustomScore}" IsReadOnly="True" Width="100" ElementStyle="{StaticResource Mono}" />
+                        <DataGridTextColumn Header="Custom rating" Binding="{Binding CustomRating}" IsReadOnly="True" Width="105" ElementStyle="{StaticResource Mono}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
             <TabItem Header="Collectible strings">
                 <DataGrid x:Name="CollectibleGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                           CanUserSortColumns="False" CanUserResizeRows="False" HeadersVisibility="Column" SelectionMode="Single"

@@ -116,8 +116,8 @@ namespace ArkhamSaveParser.Tests {
 			Assert.AreEqual(2, citySave.unknownStrings143.Count);
 			Assert.AreEqual("Riddler_OWC_CWPickup_4", citySave.unknownStrings143[0]);
 			Assert.AreEqual("SS_Riddler_Hostage6_Saved", citySave.unknownStrings143[1]);
-			Assert.AreEqual(0.5f, citySave.unknown150, 0.0001f);
-			Assert.AreEqual(8u, citySave.unknown152);
+			Assert.AreEqual(0.5f, citySave.facePoisonLevel, 0.0001f);
+			Assert.AreEqual(8u, citySave.zsaszNumRacesUnlocked);
 
 			Assert.AreEqual(282u, citySave.pickupCount);
 			Assert.AreEqual(48u, citySave.numCamerasBroken);
@@ -190,15 +190,15 @@ namespace ArkhamSaveParser.Tests {
 			Assert.AreEqual("OW", citySave.GetWorldName());
 			Assert.AreEqual("OW_A2", citySave.GetRoomName());
 			Assert.AreEqual("6/400", citySave.GetRiddlesString());
-			Assert.AreEqual(1, citySave.unknownStrings92.Count);
-			Assert.AreEqual("Frontend.Objectives.CH2_Sub_2_Trail1", citySave.unknownStrings92[0]);
+			Assert.AreEqual(1, citySave.objectivesIncomplete.Count);
+			Assert.AreEqual("Frontend.Objectives.CH2_Sub_2_Trail1", citySave.objectivesIncomplete[0]);
 			Assert.AreEqual(46, citySave.GetBatChallengeBeaten().Length); // The challenge arrays come before these fields
 			Assert.AreEqual(99, citySave.unknownBytes143.Length);
 			Assert.AreEqual(1, citySave.unknownStrings143.Count);
 			Assert.AreEqual("OW_CH2_Bullet", citySave.unknownStrings143[0]);
-			Assert.AreEqual(14, citySave.unknown151); // Not always -1
-			Assert.AreEqual(0u, citySave.unknown152);
-			Assert.AreEqual(8u, citySave.unknown153);
+			Assert.AreEqual(14, citySave.zsaszRingingPhoneIndex); // Not always -1
+			Assert.AreEqual(0u, citySave.zsaszNumRacesUnlocked);
+			Assert.AreEqual(8u, citySave.zsaszRaceCompletedCount);
 
 			Assert.AreEqual(0, citySave.additionalSegment3s.Count);
 			Assert.AreEqual(89, citySave.footerHeader.Length);
@@ -220,15 +220,15 @@ namespace ArkhamSaveParser.Tests {
 			Assert.AreEqual("Steel", citySave.GetWorldName());
 			Assert.AreEqual("Steel_C1", citySave.GetRoomName());
 			Assert.AreEqual("24/400", citySave.GetRiddlesString());
-			Assert.AreEqual(4, citySave.unknownStrings85.Count);
-			Assert.AreEqual("Steel_B1", citySave.unknownStrings85[0]);
-			Assert.AreEqual("Steel_B1", citySave.unknownString87);
-			Assert.AreEqual(1, citySave.unknownStrings92.Count);
-			Assert.AreEqual("Frontend.Objectives.CH2_Sub_5_Steel", citySave.unknownStrings92[0]);
+			Assert.AreEqual(4, citySave.levelsLoadedNotVisible.Count);
+			Assert.AreEqual("Steel_B1", citySave.levelsLoadedNotVisible[0]);
+			Assert.AreEqual("Steel_B1", citySave.nextLevel);
+			Assert.AreEqual(1, citySave.objectivesIncomplete.Count);
+			Assert.AreEqual("Frontend.Objectives.CH2_Sub_5_Steel", citySave.objectivesIncomplete[0]);
 			Assert.AreEqual(85, citySave.unknownBytes143.Length);
 			Assert.AreEqual(0, citySave.unknownStrings143.Count);
-			Assert.AreEqual(-1, citySave.unknown151);
-			Assert.AreEqual(2u, citySave.unknown152);
+			Assert.AreEqual(-1, citySave.zsaszRingingPhoneIndex);
+			Assert.AreEqual(2u, citySave.zsaszNumRacesUnlocked);
 		}
 
 		[TestMethod]
@@ -254,6 +254,63 @@ namespace ArkhamSaveParser.Tests {
 			Assert.AreEqual("OW_E4", second.GetRoomName());
 			Assert.AreEqual(1, second.additionalSegment3s.Count);
 			Assert.AreEqual("PDLCIN_B3", second.additionalSegment3s[0].GetRoomName());
+		}
+
+		[TestMethod]
+		public void ParseArkhamCityCompletedSaveMatchesGameMemory() {
+			// 100% completed save. It was loaded in the game and every member of the live RPersistentOptions,
+			// RPersistentShared and RPersistentData objects was read from memory (Cheat Engine). The expected
+			// values below are what the game itself holds for the first story slot of this file.
+			// Members the game changes or consumes after loading (player rotation, time played, the flag list,
+			// the options date) were left out.
+			var citySave = new ArkhamCitySave(new CompressedSave("TestData/City/CompletedSave.sgd"));
+
+			Assert.AreEqual("852/852", citySave.GetProgressionString());
+			Assert.AreEqual(100u, citySave.generalOption10);
+			Assert.AreEqual(1u, citySave.generalOption11);
+			CollectionAssert.AreEqual(new uint[] { 0, 0, 1, 1, 0, 1, 1, 0, 0 }, citySave.player1Options);
+			CollectionAssert.AreEqual(new uint[] { 0, 0, 1, 1, 0, 1, 1, 0, 0 }, citySave.player2Options);
+			Assert.AreEqual("440/440", citySave.GetRiddlesString());
+			Assert.AreEqual("OW", citySave.GetWorldName());
+			Assert.AreEqual("OW_A3", citySave.GetRoomName());
+			Assert.AreEqual("Playable_Batman", citySave.GetLastUsedCharacter());
+			Assert.AreEqual("RBatarangBm", citySave.lastEquippedGadget);
+			Assert.AreEqual(8908, citySave.GetFlagStrings().Count);
+			Assert.AreEqual(12, citySave.GetRadioFrequencies().Count);
+			Assert.AreEqual("GothamFM", citySave.GetRadioFrequencies()[0]);
+			Assert.AreEqual("Riddler_Station_04", citySave.GetRadioFrequencies()[11]);
+
+			Assert.AreEqual(282u, citySave.pickupCount);
+			Assert.AreEqual(1524u, citySave.pickupRevealsLeft);
+			Assert.AreEqual(25u, citySave.interrogatesLeft);
+			Assert.AreEqual(48u, citySave.numCamerasBroken);
+			Assert.AreEqual(53u, citySave.interrogatesPerformed);
+			Assert.AreEqual(1u, citySave.interrogatesWithTutorialPerformed);
+			Assert.AreEqual(5u, citySave.brokenGrundyHeadTally);
+
+			Assert.AreEqual(563820.0f, citySave.xp);
+			Assert.AreEqual(557000.0f, citySave.xpForPrevUpgrade);
+			Assert.AreEqual(564500.0f, citySave.xpForNextUpgrade);
+			Assert.AreEqual(32.0f, citySave.xpLevel);
+			Assert.AreEqual(33u, citySave.upgradesBought);
+			Assert.AreEqual(6u, citySave.cwUpgradesBought);
+			Assert.AreEqual(82u, citySave.playerLevel);
+
+			CollectionAssert.AreEqual(new uint[] { 36, 37, 37, 26, 39, 24, 23, 25, 0 }, citySave.pickupsCollectedPerArea);
+			CollectionAssert.AreEqual(new uint[] { 5, 5, 5, 5, 5, 5, 5, 0, 0 }, citySave.catwomanPickupsCollectedPerArea);
+			CollectionAssert.AreEqual(new uint[] { 0, 0, 0, 12, 0, 0, 0, 0, 0 }, citySave.teethCollectedPerArea);
+			CollectionAssert.AreEqual(new uint[] { 0, 12, 12, 0, 0, 0, 0, 0, 0 }, citySave.balloonsCollectedPerArea);
+			CollectionAssert.AreEqual(new uint[] { 0, 0, 0, 0, 0, 0, 12, 0, 0 }, citySave.penguinsCollectedPerArea);
+			CollectionAssert.AreEqual(new uint[] { 12, 12, 12, 0, 12, 0, 0, 0, 0 }, citySave.camerasBrokenPerArea);
+			CollectionAssert.AreEqual(new uint[] { 14, 9, 9, 5, 11, 7, 8, 6, 0 }, citySave.riddlesSolvedPerArea);
+			CollectionAssert.AreEqual(new uint[] { 0, 5, 0, 5, 10, 5, 5, 4, 5, 0, 6 }, citySave.characterTapesCollected);
+			CollectionAssert.AreEqual(new uint[9], citySave.tapesCollected);
+
+			Assert.AreEqual(46, citySave.GetBatChallengeBeaten().Length);
+			Assert.AreEqual(45, citySave.GetBeatenBatChallengeCount());
+			Assert.AreEqual(150.18614f, citySave.GetBatChallengeBest()[1], 0.0001f);
+			Assert.AreEqual(442.28555f, citySave.GetBatChallengeBest()[2], 0.0001f);
+			Assert.AreEqual(52.741478f, citySave.GetBatChallengeBest()[3], 0.0001f);
 		}
 	}
 }
