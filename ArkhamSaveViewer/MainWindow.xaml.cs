@@ -220,6 +220,15 @@ namespace ArkhamSaveViewer {
 				challengeRows.Add(new ChallengeRow(labels, slot, cur, bst, beaten[slot]) { IsChanged = changed, IsBeaten = !changed && beaten[slot] == 1 });
 			}
 
+			var challengeMapRows = new List<ChallengeMapRow>();
+			foreach (var entry in save.GetUnlockedChallengeEntries()) {
+				var key = "cm:" + entry.Id + ":" + (entry.HasData ? entry.CharacterId.ToString() : "none");
+				var snapshot = entry.HasData ? entry.Medals + "|" + entry.Score + "|" + entry.LocalRating + "|" + entry.CustomMedals + "|" + entry.CustomScore + "|" + entry.CustomLocalRating + "|" + entry.IsNew : "new:" + entry.IsNew;
+				now[key] = snapshot;
+				var changed = !firstLoad && previous.TryGetValue(key, out var old4) && old4 != snapshot;
+				challengeMapRows.Add(new ChallengeMapRow(labels, entry) { IsChanged = changed });
+			}
+
 			var collectibleRows = save.GetCollectibles().Select(c => new CollectibleRow(labels, c)).ToList();
 			var upgradeRows = save.GetUpgrades().Select(u => new UpgradeRow(labels, u)).ToList();
 			var flagRows = save.GetFlagStrings().Select(f => new FlagRow(labels, f)).ToList();
@@ -229,6 +238,7 @@ namespace ArkhamSaveViewer {
 			FieldGrid.ItemsSource = fields;
 			FooterGrid.ItemsSource = footerRows;
 			ChallengeGrid.ItemsSource = challengeRows;
+			ChallengeMapGrid.ItemsSource = challengeMapRows;
 			CollectibleGrid.ItemsSource = collectibleRows;
 			UpgradeGrid.ItemsSource = upgradeRows;
 			FlagGrid.ItemsSource = flagRows;

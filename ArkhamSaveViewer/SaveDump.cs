@@ -11,7 +11,7 @@ namespace ArkhamSaveViewer {
 	/// </summary>
 	internal static class SaveDump {
 		// Fields from this one on belong to segment 3, which is the part that can appear more than once in a save
-		private const string FirstSegment3Field = "unknown78";
+		private const string FirstSegment3Field = "saveCount";
 
 		public static List<(string Name, string Type, string Value)> CollectFields(ArkhamCitySave save) {
 			var result = new List<(string, string, string)>();
